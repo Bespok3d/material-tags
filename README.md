@@ -5,6 +5,8 @@
 ![printer](https://img.shields.io/badge/printer-Snapmaker%20U1-informational)
 ![stock firmware](https://img.shields.io/badge/stock%20firmware-no%20flashing-brightgreen)
 
+[Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
+
 Filament RFID/NFC **decoder plugins** for Bespok3d, plus two collections
 (`kind:collection`, a members list with no payload of their own):
 
