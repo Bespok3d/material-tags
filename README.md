@@ -45,11 +45,11 @@ material-tags/
 
 ## Build locally
 
-Needs Node.js 20+. Builds run through the shared `Bespok3d/b3-builder` tool:
+Needs Node.js 20+. Builds run through the shared `@bespok3d/builder` tool:
 
 ```sh
-npm install github:Bespok3d/b3-builder
-npx b3-builder build --source ./rfid-opentag --atom-repo Bespok3d/material-tags
+npm install -g @bespok3d/builder
+b3-builder build --source ./rfid-opentag --atom-repo Bespok3d/material-tags
 # -> dist/rfid-opentag-<ver>.b3 + dist/rfid-opentag.atom.json
 ```
 
