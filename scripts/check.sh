@@ -28,6 +28,7 @@ DECODERS=(rfid-generic-ndef rfid-opentag rfid-elegoo rfid-bambu rfid-creality rf
 EXTRAS="files/klipper/klippy/extras"
 OPENPRINTTAG_EX="rfid-openprinttag/$EXTRAS/rfid-tags/openprinttag"
 CREALITY_EX="rfid-creality/$EXTRAS/rfid-tags/creality"
+TIGERTAG_EX="rfid-tigertag/$EXTRAS/rfid-tags/tigertag"
 
 echo ""
 echo "all-the-tags gate"
@@ -51,7 +52,7 @@ run_check "ruff"    ruff_in_dir "$REPO_ROOT" \
     rfid-elegoo/files rfid-elegoo/tests rfid-bambu/files rfid-bambu/tests \
     rfid-creality/files rfid-creality/tests rfid-tigertag/files rfid-tigertag/tests \
     rfid-openprinttag/files rfid-openprinttag/tests rfid-anycubic/files rfid-anycubic/tests \
-    rfid-qidi/files rfid-qidi/tests tests_support tests
+    rfid-qidi/files rfid-qidi/tests tests_support tests scripts
 
 run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-generic-ndef/$EXTRAS/rfid-tags/generic-ndef/generic_ndef_fields.py" \
@@ -61,10 +62,9 @@ run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-bambu/$EXTRAS/rfid-tags/bambu/bambu_fields.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/aes_min.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/creality_keys.py" \
-    "rfid-tigertag/$EXTRAS/rfid-tags/tigertag/tigertag_fields.py" \
     "rfid-anycubic/$EXTRAS/rfid-tags/anycubic/anycubic_fields.py" \
     "rfid-qidi/$EXTRAS/rfid-tags/qidi/qidi_fields.py" \
-    tests_support/decoder_package.py
+    tests_support/decoder_package.py scripts/refresh_tigertag_names.py
 
 # openprinttag_fields.py relatively imports its cbor_min sibling (from . import cbor_min), which
 # resolves at runtime as a flat klippy.extras package member; mypy needs the package parent (the
@@ -82,6 +82,12 @@ unset MYPYPATH
 export MYPYPATH="$REPO_ROOT/rfid-creality/$EXTRAS/rfid-tags"
 run_check "mypy (creality)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
     --namespace-packages "$CREALITY_EX/creality_types.py" "$CREALITY_EX/creality_fields.py"
+unset MYPYPATH
+
+# tigertag_fields.py relatively imports its tigertag_names sibling, the same pattern again.
+export MYPYPATH="$REPO_ROOT/rfid-tigertag/$EXTRAS/rfid-tags"
+run_check "mypy (tigertag)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
+    --namespace-packages "$TIGERTAG_EX/tigertag_names.py" "$TIGERTAG_EX/tigertag_fields.py"
 unset MYPYPATH
 
 release_trigger_check "$REPO_ROOT"
