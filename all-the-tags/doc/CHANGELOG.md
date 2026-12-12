@@ -2,6 +2,8 @@
 
 ## 0.2.0 - 2026-11-10
 
+- TigerTag spools show their brand and material instead of TigerTag and NONE. The collection
+  requires `rfid-tigertag` 0.2.0 or newer for this.
 - The collection requires `rfid-creality` 0.2.3 or newer, so Fiberon spools no longer show as PLA.
 - A Bambu spool stays one spool in Spoolman whichever side of it the reader sees. The collection
   requires `rfid-bambu` 0.3.0 or newer for this.

@@ -68,7 +68,6 @@ def test_decodes_standard_tag():
     dump = UID_HEADER + build_block(MAGIC_STANDARD)
     info = build_struct(dump, dict(TEMPLATE))
     assert info is not None
-    assert info["VENDOR"] == "TigerTag"
     assert info["SKU"] == 0x12345678
     assert info["DIAMETER"] == 175
     assert info["WEIGHT"] == 1000
