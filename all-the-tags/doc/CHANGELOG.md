@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 - 2026-11-10
+## 0.2.0 - 2026-12-12
 
 - TigerTag spools show their brand and material instead of TigerTag and NONE. The collection
   requires `rfid-tigertag` 0.2.0 or newer for this.
