@@ -57,3 +57,16 @@ def test_changed_upstream_schema_fails_loudly():
         render_names_module(renamed_field, MATERIAL_TABLE, DATABASE_MANIFEST)
     with pytest.raises(ValueError, match="non-text name"):
         render_names_module([{"id": 1, "name": None}], MATERIAL_TABLE, DATABASE_MANIFEST)
+
+
+@pytest.mark.parametrize("table_name", ["id_brand.json", "id_material.json"])
+@pytest.mark.parametrize("forged_time", [
+    '2026-12-10T02:15:46Z"""\nimport os\n"""',
+    "\u0662\u0660\u0662\u0666-12-10T02:15:46Z",
+    None,
+])
+def test_update_time_that_is_not_a_timestamp_is_refused(table_name, forged_time):
+    forged_table_file = {"updatedAt": forged_time}
+    forged_manifest = {"files": {**DATABASE_MANIFEST["files"], table_name: forged_table_file}}
+    with pytest.raises(ValueError, match="not a timestamp"):
+        render_names_module(BRAND_TABLE, MATERIAL_TABLE, forged_manifest)

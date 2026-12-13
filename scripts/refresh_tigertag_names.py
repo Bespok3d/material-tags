@@ -10,6 +10,7 @@ copy as a Python module, so the printer names a spool with no network. Refresh t
 then commit the rewritten module with a changelog line. Stdlib only, so it runs anywhere.
 """
 import json
+import re
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,11 @@ BRAND_TABLE = "id_brand.json"
 MATERIAL_TABLE = "id_material.json"
 DATABASE_MANIFEST = "manifest.json"
 FETCH_TIMEOUT_SECONDS = 30
+# The upstream date is written into the generated module's docstring, so only a plain UTC timestamp
+# may reach it: any other text could close the docstring and put code into the printer's module.
+UPSTREAM_TIMESTAMP = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?Z"
+)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 NAMES_MODULE = (
     REPO_ROOT / "rfid-tigertag" / "files" / "klipper" / "klippy" / "extras" / "rfid-tags"
@@ -61,6 +67,15 @@ def _checked_id(entry: dict[str, Any]) -> int:
     return table_id
 
 
+def _checked_update_time(upstream_files: dict[str, Any], table_name: str) -> str:
+    updated_at = upstream_files[table_name]["updatedAt"]
+    if not isinstance(updated_at, str) or not UPSTREAM_TIMESTAMP.fullmatch(updated_at):
+        raise ValueError(
+            f"TigerTag {table_name} has an update time that is not a timestamp: {updated_at!r}"
+        )
+    return updated_at
+
+
 def brand_rows(brand_table: list[dict[str, Any]]) -> list[str]:
     brands = sorted((_checked_id(entry), _checked_text(entry, "name")) for entry in brand_table)
     return [f"    {brand_id}: {ascii(name)}," for brand_id, name in brands]
@@ -86,8 +101,8 @@ def render_names_module(
     header = MODULE_HEADER.format(
         brand_table=BRAND_TABLE,
         material_table=MATERIAL_TABLE,
-        brand_updated=upstream_files[BRAND_TABLE]["updatedAt"],
-        material_updated=upstream_files[MATERIAL_TABLE]["updatedAt"],
+        brand_updated=_checked_update_time(upstream_files, BRAND_TABLE),
+        material_updated=_checked_update_time(upstream_files, MATERIAL_TABLE),
     )
     lines = [
         header,
