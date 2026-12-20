@@ -30,23 +30,27 @@ defaults here rather than invented, and keep coming from your slicer profile or 
 A spool whose manufacturer code is not QIDI's own reads as `QIDI-compatible` rather than
 `QIDI`, so a third-party spool using the format is still identified and still says so.
 
+## QIDI's own code tables
+
+The material and colour tables are **QIDI's own**, from its published
+[QIDI Box RFID tag guide](https://wiki.qidi3d.com/en/QIDIBOX/RFID): every material code from
+1 (PLA) to 50 (TPU), PETG Rapido, PAHT-CF and PPS-CF among them, and all 24 colour codes.
+The same layout was first read off physical QIDI spools on a U1, and QIDI's guide confirms it.
+
+A spool written in QIDI's format by a community tool (QIDI's guide lists several, for Android,
+iPhone, the desktop and the Flipper Zero) reads the same way as a factory spool.
+
 ## Unknown codes are reported, never guessed
 
-The material and colour tables hold **only pairings confirmed against a physical spool**. QIDI
-publishes no list, and a wrong guess would show you the wrong material or the wrong colour.
-
-When a spool carries a code that is not in the tables, the spool still tracks: the material
-reads as `UNKNOWN` with the raw code beside it, the colour is left alone, and the log line
-says exactly which code was unmapped:
+QIDI's guide leaves some codes blank. A spool that carries one still tracks: the material reads
+as `UNKNOWN` with the raw code beside it, the colour is left alone, and the log line says
+exactly which code was unmapped:
 
 ```text
 QIDI: tag read, code not in the tables: material 0x1f, colour 0x33
 ```
 
-That line is the whole contribution: send it with what the spool actually is, and the pairing
-joins the tables in the next release. The community keeps wider code lists, notably
-[OpenRFID](https://github.com/suchmememanyskill/OpenRFID); this decoder deliberately ships only
-what it has seen on real cards rather than importing a list it cannot verify.
+If you have a spool that does this, send that line with what the spool actually is.
 
 ## Not QIDI? Nothing breaks
 
@@ -56,6 +60,7 @@ next decoder and finally to its UID-only fallback. Any card is at worst tracked 
 
 ## Status
 
-Stable channel. The decode is unit-tested, and the read is verified end to end on a real
-Snapmaker U1 against physical QIDI spools (PLA Matte and PETG). Requires the RFID Spool Reader,
+Stable channel. The decode is unit-tested against QIDI's published tables, and the read is
+verified end to end on a real Snapmaker U1 against physical QIDI spools (PLA Matte and PETG
+Rapido). Requires the RFID Spool Reader,
 which is installed automatically.

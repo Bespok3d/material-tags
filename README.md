@@ -127,9 +127,10 @@ user key and none is shipped. The whole payload is three bytes in sector 1 block
 code, colour code, manufacturer code) followed by an all-zero tail, which is also the signature
 used to decline a foreign card. There is genuinely **no weight, diameter, temperature, date, or
 SKU on a QIDI tag**, so those stay at their template defaults rather than being invented. The
-code tables hold only pairings confirmed on a real spool; an unmapped code still tracks and logs
-its number, so testers grow the tables. Wider community lists live at
-[OpenRFID](https://github.com/suchmememanyskill/OpenRFID), read as reference only: no code and no
+material and colour tables are QIDI's own, from its published
+[QIDI Box RFID tag guide](https://wiki.qidi3d.com/en/QIDIBOX/RFID) (35 materials, 24 colours, since
+0.2.0); a code the guide leaves blank still tracks and logs its number.
+[OpenRFID](https://github.com/suchmememanyskill/OpenRFID) was read as reference only: no code and no
 table from it is in this tree.
 
 ---

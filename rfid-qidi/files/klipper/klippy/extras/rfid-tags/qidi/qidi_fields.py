@@ -11,12 +11,17 @@ The thirteen zero bytes are the format signature: a Mifare card that opens with 
 key but has anything else in that tail is not a QIDI spool, and is declined so the next
 vendor handler gets its turn.
 
-The code tables hold only pairings confirmed against physical spools. An unrecognised code
-is reported as its number, never guessed, so an unknown spool still tracks and still says
-what QIDI wrote on it. doc/README.md points at the community list for wider coverage.
+The code tables are QIDI's own published ones, in the qidi_codes sibling. A code the maker
+leaves blank is reported as its number, never guessed, so an unknown spool still tracks and
+still says what was written on it.
 """
 import copy
 from typing import Any
+
+# klippy/extras is a package on the path, not a sys.path entry, so a sibling import MUST be
+# relative: a bare "import qidi_codes" fails on the printer. The tests give this module the same
+# package context through tests_support/decoder_package.py.
+from . import qidi_codes
 
 QIDI_VENDOR = "QIDI"
 COMPATIBLE_VENDOR = "QIDI-compatible"
@@ -31,19 +36,6 @@ QIDI_MANUFACTURER_CODE = 0x01
 OPAQUE_ALPHA = 0xFF
 ALPHA_SHIFT = 24
 
-# Confirmed against physical spools only. Extend as real tags are read.
-MATERIALS = {
-    0x02: ("PLA", "Matte"),
-    0x29: ("PETG", ""),
-}
-
-COLORS = {
-    0x01: 0xFFFFFF,
-    0x0B: 0x1714B0,
-    0x12: 0xFF362D,
-    0x14: 0x898F9B,
-}
-
 
 def looks_like_qidi(block: bytes) -> bool:
     """True when the block carries three non-zero codes and QIDI's all-zero tail."""
@@ -56,15 +48,15 @@ def looks_like_qidi(block: bytes) -> bool:
 
 
 def _material_names(material_code: int) -> tuple[str, str]:
-    known = MATERIALS.get(material_code)
+    known = qidi_codes.MATERIALS.get(material_code)
     if known is None:
         return UNKNOWN_MATERIAL, f"QIDI material {material_code:#04x}"
     return known
 
 
 def _apply_color(color_code: int, info: dict[str, Any]) -> None:
-    """Paint the struct only when the colour code is one we have confirmed on a spool."""
-    rgb = COLORS.get(color_code)
+    """Paint the struct only when the colour code is one QIDI's table names."""
+    rgb = qidi_codes.COLORS.get(color_code)
     if rgb is None:
         return
     info["RGB_1"] = rgb

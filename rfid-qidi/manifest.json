@@ -1,18 +1,18 @@
 {
   "name": "rfid-qidi",
   "title": "QIDI Filament Tag",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "bespoked",
-  "description": "Reads QIDI filament spool tags and decodes the material, the sub-type and the colour into the shared rfid_data.json, so the touchscreen and Spoolman know what spool is loaded. NO KEY NEEDED: QIDI leaves its tags on the Mifare factory default key, so there is nothing for you to paste and nothing for us to ship. A QIDI tag is also very small: the whole payload is a material code, a colour code and a manufacturer code, so there is no weight, diameter, temperature, date or SKU on the card to read, and those keep coming from your slicer profile or Spoolman. The code tables hold only the pairings confirmed on a physical spool; an unrecognised spool still tracks and reports its codes as numbers so the tables can grow from real tags. Installs the RFID Spool Reader automatically. Read-only: it never writes a tag.",
+  "description": "Reads QIDI filament spool tags and decodes the material, the sub-type and the colour into the shared rfid_data.json, so the touchscreen and Spoolman know what spool is loaded. NO KEY NEEDED: QIDI leaves its tags on the Mifare factory default key, so there is nothing for you to paste and nothing for us to ship. Knows every material and colour code in QIDI's own published tag guide, from PLA to PPS-CF, so any QIDI spool, or a tag written in QIDI's format with a community tool, reads by name. A QIDI tag is also very small: the whole payload is a material code, a colour code and a manufacturer code, so there is no weight, diameter, temperature, date or SKU on the card to read, and those keep coming from your slicer profile or Spoolman. A code QIDI's guide leaves blank still tracks and is reported as its number. Installs the RFID Spool Reader automatically. Read-only: it never writes a tag.",
   "tagline": "Decode QIDI spools on stock firmware, no key to supply.",
   "category": "filament",
   "channel": "stable",
   "printer_specific": true,
   "source": "https://github.com/Bespok3d/material-tags",
-  "homepage": "https://github.com/suchmememanyskill/OpenRFID",
+  "homepage": "https://wiki.qidi3d.com/en/QIDIBOX/RFID",
   "changelog": "doc/CHANGELOG.md",
   "published_at": "2026-08-13",
-  "updated_at": "2026-08-13",
+  "updated_at": "2026-12-20",
   "publisher": "PLACEHOLDER",
   "provides": [],
   "require": [
@@ -46,6 +46,10 @@
       {
         "class": "klipper-extra",
         "src": "files/klipper/klippy/extras/rfid-tags/qidi/qidi_fields.py"
+      },
+      {
+        "class": "klipper-extra",
+        "src": "files/klipper/klippy/extras/rfid-tags/qidi/qidi_codes.py"
       }
     ],
     "restart": [
@@ -54,5 +58,5 @@
   },
   "files": [],
   "license": "https://github.com/Bespok3d/material-tags/blob/dev/rfid-qidi/doc/LICENSE",
-  "attributions": "# Attributions - rfid-qidi\n\n**Plugin author:** Bespok3d\n\nReads QIDI filament tags.\n\n| Upstream project | Author | Licence | Needed at runtime | Code ships in this package |\n| --- | --- | --- | --- | --- |\n| OpenRFID (community QIDI code list) | suchmememanyskill and contributors | GPL-3.0 | no | no |\n\nThe tag layout here was worked out by reading physical QIDI spools on a printer. OpenRFID was\nread as reference only: no code and no code table from it is in this package, and its wider\nmaterial and colour list is linked from the documentation rather than copied.\n"
+  "attributions": "# Attributions - rfid-qidi\n\n**Plugin author:** Bespok3d, tag format published by QIDI\n\nReads QIDI filament tags.\n\n| Upstream project | Author | Licence | Needed at runtime | Code ships in this package |\n| --- | --- | --- | --- | --- |\n| QIDI BOX RFID Tag Guide (tag layout, material and colour code tables), https://wiki.qidi3d.com/en/QIDIBOX/RFID | QIDI Technology | published documentation | no | no (data only, the maker's own code tables) |\n| OpenRFID (community QIDI code list) | suchmememanyskill and contributors | GPL-3.0 | no | no |\n\nThe tag layout was first worked out by reading physical QIDI spools on a printer, and matches QIDI's\npublished guide. The material and colour tables (`qidi_codes.py`) are QIDI's own, from that guide,\nthe authoritative origin for that data. OpenRFID was read as reference only: no code and no code\ntable from it is in this package.\n"
 }

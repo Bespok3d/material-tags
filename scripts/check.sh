@@ -29,6 +29,7 @@ EXTRAS="files/klipper/klippy/extras"
 OPENPRINTTAG_EX="rfid-openprinttag/$EXTRAS/rfid-tags/openprinttag"
 CREALITY_EX="rfid-creality/$EXTRAS/rfid-tags/creality"
 TIGERTAG_EX="rfid-tigertag/$EXTRAS/rfid-tags/tigertag"
+QIDI_EX="rfid-qidi/$EXTRAS/rfid-tags/qidi"
 
 echo ""
 echo "all-the-tags gate"
@@ -63,7 +64,6 @@ run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/aes_min.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/creality_keys.py" \
     "rfid-anycubic/$EXTRAS/rfid-tags/anycubic/anycubic_fields.py" \
-    "rfid-qidi/$EXTRAS/rfid-tags/qidi/qidi_fields.py" \
     tests_support/decoder_package.py scripts/refresh_tigertag_names.py
 
 # openprinttag_fields.py relatively imports its cbor_min sibling (from . import cbor_min), which
@@ -88,6 +88,13 @@ unset MYPYPATH
 export MYPYPATH="$REPO_ROOT/rfid-tigertag/$EXTRAS/rfid-tags"
 run_check "mypy (tigertag)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
     --namespace-packages "$TIGERTAG_EX/tigertag_names.py" "$TIGERTAG_EX/tigertag_fields.py"
+unset MYPYPATH
+
+# qidi_fields.py relatively imports its qidi_codes sibling, the same flat-klippy.extras package
+# pattern as creality, so it runs as its own package-aware check.
+export MYPYPATH="$REPO_ROOT/rfid-qidi/$EXTRAS/rfid-tags"
+run_check "mypy (qidi)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
+    --namespace-packages "$QIDI_EX/qidi_codes.py" "$QIDI_EX/qidi_fields.py"
 unset MYPYPATH
 
 release_trigger_check "$REPO_ROOT"
