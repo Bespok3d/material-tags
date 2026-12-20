@@ -47,7 +47,7 @@ as `UNKNOWN` with the raw code beside it, the colour is left alone, and the log 
 exactly which code was unmapped:
 
 ```text
-QIDI: tag read, code not in the tables: material 0x1f, colour 0x33
+QIDI: tag read, code not in the tables: material 0x09, colour 0x33
 ```
 
 If you have a spool that does this, send that line with what the spool actually is.
@@ -60,7 +60,8 @@ next decoder and finally to its UID-only fallback. Any card is at worst tracked 
 
 ## Status
 
-Stable channel. The decode is unit-tested against QIDI's published tables, and the read is
-verified end to end on a real Snapmaker U1 against physical QIDI spools (PLA Matte and PETG
-Rapido). Requires the RFID Spool Reader,
+Stable channel. Version 0.1 was read end to end on a real Snapmaker U1 against physical QIDI
+spools (PLA Matte and PETG). Version 0.2.0 reads the same way, with QIDI's full tables: its
+decode is unit-tested against those tables and it loads cleanly on a U1, but a physical tag has
+not been read with 0.2.0 yet. Requires the RFID Spool Reader,
 which is installed automatically.

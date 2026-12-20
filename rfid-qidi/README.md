@@ -3,7 +3,9 @@
 Clean-room decoder for **QIDI** filament spool tags: a Mifare Classic 1K left on the Mifare
 **factory default key**, with the whole payload in the first data block of sector 1.
 
-- **Status:** stable, read end to end on a real U1 against physical QIDI spools (PLA Matte, PETG Rapido).
+- **Status:** stable, read end to end on a real U1 against physical QIDI spools (PLA Matte,
+  PETG) with version 0.1; 0.2.0 is unit-tested against QIDI's tables and loads on a U1, with a
+  physical read still to come.
   **No key to supply** and none shipped, no reader change (HW claim reader on the factory default
   key).
 - **Decodes:** material, sub-type, and colour.

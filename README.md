@@ -121,7 +121,8 @@ mounted spool is not read (tags that do read mounted sit from 13 mm to 43.5 mm o
 being larger Mifare tags). Holding the tag against the holder centre while the filament
 feeds, then mounting the spool, works; see the reader row below.
 
-***`rfid-qidi` is **read end to end on junior** against physical QIDI spools (PLA Matte, PETG).
+***`rfid-qidi` 0.1 was **read end to end on junior** against physical QIDI spools (PLA Matte, PETG);
+0.2.0 loads on a U1 and awaits its first physical read.
 QIDI leaves its tags on the **Mifare factory default key** (`FF FF FF FF FF FF`), so there is no
 user key and none is shipped. The whole payload is three bytes in sector 1 block 4 (material
 code, colour code, manufacturer code) followed by an all-zero tail, which is also the signature

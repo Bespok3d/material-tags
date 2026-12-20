@@ -6,7 +6,8 @@
   material and colour codes, and the plugin now knows all of them: 35 materials from PLA to PPS-CF,
   and 24 colours. Before, it knew only the few codes we had seen on our own spools, so most QIDI
   spools showed as an unknown material.
-- PETG spools now show their full name, PETG Rapido, the way QIDI names them.
+- The PETG code we had already seen on a spool (41) now shows its full name, PETG Rapido, the way
+  QIDI names it. QIDI's other PETG lines (Basic, Tough, Translucent) have codes of their own.
 - QIDI's white is the slightly off-white QIDI gives in its guide, rather than pure white.
 - Tags written in QIDI's format with a community tool read the same way as factory ones.
 - A code QIDI's guide leaves blank still tracks, and the log names the code, as before.
