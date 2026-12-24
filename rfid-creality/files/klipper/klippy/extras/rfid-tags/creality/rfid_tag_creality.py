@@ -60,7 +60,8 @@ class CrealityReader:
     def parse(self, card_data):
         uid, cipher = card_data
         plaintext = aes_min.AesEcb(self._encryption_key).decrypt_ecb(cipher[:PAYLOAD_BYTES])
-        text = plaintext.decode("ascii", "ignore")
+        # "replace", not "ignore": dropping a stray byte would join what stands around it.
+        text = plaintext.decode("ascii", "replace")
         info = creality_fields.decode(text, uid, dict(filament_protocol.FILAMENT_INFO_STRUCT))
         if info is None:
             _log.error("Creality: payload did not decode (wrong key?)")

@@ -143,3 +143,26 @@ def test_parse_with_wrong_payload_key_fails_cleanly():
     status, info = wrong.parse(payload)
     assert status == filament_protocol.FILAMENT_PROTO_ERR
     assert info is None
+
+
+def _parse_plaintext(plaintext):
+    cipher = aes_min.AesEcb(DUMMY_PAYLOAD_KEY)
+    block_starts = range(0, len(plaintext), aes_min.BLOCK_SIZE)
+    encrypted = b"".join(
+        bytes(cipher.encrypt_block(plaintext[start:start + aes_min.BLOCK_SIZE]))
+        for start in block_starts)
+    return _reader_with_keys().parse((list(REAL_UID), encrypted))
+
+
+def test_a_stray_byte_does_not_join_two_halves_into_a_record():
+    # 27 characters are one short of a record; the 28th must not come from behind the stray byte.
+    err, info = _parse_plaintext((b"A" * 27 + b"\xff" + b"B").ljust(48, b"\x00"))
+    assert err == filament_protocol.FILAMENT_PROTO_ERR
+    assert info is None
+
+
+def test_a_non_ascii_byte_can_end_the_record():
+    record = b"3C6260276A210100100000FF0330000001000000"
+    err, info = _parse_plaintext((record + b"\xff").ljust(48, b"\x00"))
+    assert err == filament_protocol.FILAMENT_PROTO_OK
+    assert info["SKU"] == "01001"
