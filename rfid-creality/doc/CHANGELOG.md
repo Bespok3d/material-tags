@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Reads Creality's newer unencrypted tags, first seen on spools handed out at Formnext 2026, with no
+  keys to paste. They show material, diameter, hotend temperatures, color and weight like the
+  encrypted ones. Worked out from four factory spools (Hyper PLA, white and Starlit Indigo); not yet
+  read on a printer.
+- Now needs the RFID Spool Reader 0.1.15 or newer: the new tag is a short one, and an older reader
+  drops the whole read of it.
+
 ## 0.2.3
 
 - Five Fiberon spools showed as PLA: PETG-ESD (P2001), PA6-GF25 (P7001), PA612-ESD (P7005),

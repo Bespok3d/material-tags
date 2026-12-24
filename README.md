@@ -87,7 +87,7 @@ The `relay/` dir is build-coordination scratch and is **gitignored**: it never l
 | `rfid-anycubic` | Anycubic ACE, plaintext raw-page (NOT NDEF) | payload parser (raw page) | rc** |
 | `rfid-qidi` | QIDI, Mifare Classic on the factory default key | HW claim reader (no user key) | stable (device-proven)*** |
 | `rfid-bambu` | Bambu Lab, encrypted Mifare Classic | HW claim reader + crypto1 (user key) | stable |
-| `rfid-creality` | Creality CFS, encrypted Mifare Classic | HW claim reader + crypto1 + AES (user keys) | rc |
+| `rfid-creality` | Creality CFS, encrypted Mifare Classic, and Creality's newer unencrypted Type 2 tag | HW claim reader + crypto1 + AES (user keys), plus a payload parser (raw page, no keys) | rc |
 
 The decoders cover every payload shape a decoder can take, so each is a worked template:
 NDEF JSON (`rfid-generic-ndef`), NDEF binary (`rfid-opentag`), NDEF CBOR (`rfid-openprinttag`),

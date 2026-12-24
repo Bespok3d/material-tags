@@ -63,6 +63,7 @@ run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-bambu/$EXTRAS/rfid-tags/bambu/bambu_fields.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/aes_min.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/creality_keys.py" \
+    "rfid-creality/$EXTRAS/rfid-tags/creality/creality_type2.py" \
     "rfid-anycubic/$EXTRAS/rfid-tags/anycubic/anycubic_fields.py" \
     tests_support/decoder_package.py scripts/refresh_tigertag_names.py
 
@@ -77,8 +78,8 @@ unset MYPYPATH
 
 # creality_fields.py relatively imports its creality_types sibling (from . import creality_types),
 # the same flat-klippy.extras package pattern as openprinttag, so it needs the package parent on
-# MYPYPATH plus explicit package bases and runs as its own package-aware check. aes_min and
-# creality_keys stay in the plain block above: they import no siblings.
+# MYPYPATH plus explicit package bases and runs as its own package-aware check. aes_min,
+# creality_keys and creality_type2 stay in the plain block above: they import no siblings.
 export MYPYPATH="$REPO_ROOT/rfid-creality/$EXTRAS/rfid-tags"
 run_check "mypy (creality)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
     --namespace-packages "$CREALITY_EX/creality_types.py" "$CREALITY_EX/creality_fields.py"

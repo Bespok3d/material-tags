@@ -33,5 +33,6 @@ stub_runtime_sibling("creality", "fm175xx_reader", {
     "FM175XX_M1_CARD_AUTH_MODE_B": 1,
 })
 register_decoder_package(
-    "creality", CREALITY_DIR, ("aes_min", "creality_keys", "creality_types", "creality_fields"),
+    "creality", CREALITY_DIR,
+    ("aes_min", "creality_keys", "creality_types", "creality_fields", "creality_type2"),
 )

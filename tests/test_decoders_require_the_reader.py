@@ -13,8 +13,9 @@ READER_SERVICE = "rfid-service"
 # Every plugin in this repo is a decoder except the collections, which only bundle the others.
 COLLECTION_KIND = "collection"
 
-# A factory Elegoo tag is 44 pages; a reader older than its chunked page reader drops the read.
-READER_FLOOR_BY_DECODER = {"rfid-elegoo": ">=0.1.15"}
+# A factory Elegoo tag is 44 pages and Creality's unencrypted one 19; a reader older than its
+# chunked page reader drops the whole read of either.
+READER_FLOOR_BY_DECODER = {"rfid-elegoo": ">=0.1.15", "rfid-creality": ">=0.1.15"}
 
 
 def load_decoder_manifests() -> dict[str, dict]:

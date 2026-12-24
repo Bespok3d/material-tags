@@ -1,10 +1,19 @@
 # Creality Filament Tag decoder
 
-Decodes Creality CFS filament spool tags on stock firmware and writes the filament into
+Decodes Creality filament spool tags on stock firmware and writes the filament into
 the shared `rfid_data.json`, so the touchscreen and Spoolman see a Creality spool the same
 way they see a Snapmaker one. Read-only: it never writes a tag.
 
-## You must supply two keys
+## Two kinds of tag
+
+- **Encrypted CFS tags** (Mifare Classic), on most Creality spools so far. They need the two keys
+  below.
+- **Unencrypted tags** (Ultralight type), on newer spools, first seen on ones handed out at Formnext
+  2026. They need no keys and read as soon as the plugin is installed.
+
+You do not have to know which one a spool has: the plugin tells them apart by itself.
+
+## Encrypted tags: you must supply two keys
 
 Creality CFS tags are encrypted Mifare Classic cards. To decode them the plugin needs two
 AES keys that Creality embeds in its own software. They are **public** (the 3D-printing
@@ -31,6 +40,8 @@ UID** - it just is not decoded into material/color. Bind that UID to a spool in 
 - Color (RGB)
 - Net weight (Creality stores a bucket: 250 / 500 / 600 / 750 / 1000 g)
 - Material id (a Creality numeric id)
+- The tag's UID, which is what tells two spools apart: spools of the same filament can carry exactly
+  the same data otherwise
 
 The tag itself carries only the material id, color, and weight bucket. The material type,
 diameter, and temperatures are resolved from the material id using a table built from
@@ -53,4 +64,7 @@ rc channel. The decryption math is verified against the public reverse engineeri
 crypto dependency: a tiny AES is vendored into the plugin. The decoder has been verified
 against a real Creality tag (blue Hyper PLA, 1kg) for material type, diameter, temperature
 range, and weight. Other material ids are resolved from Creality's slicer profiles but have
-not yet been seen on hardware. Requires the RFID Spool Reader (installed automatically).
+not yet been seen on hardware.
+
+The unencrypted tag is decoded from dumps of four factory 1 kg Hyper PLA spools (three white, one
+Starlit Indigo), whose labels match what it reads. It has not been read on a printer yet. Requires the RFID Spool Reader (installed automatically).
