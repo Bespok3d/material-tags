@@ -84,9 +84,12 @@ ALPHA_SHIFT = 24
 HEX_BASE = 16
 
 # Weight/length bucket code -> grams (community schema, cross-confirmed by the reference app).
-# The 1000 g entry is confirmed against a real 1kg spool; the rest are unconfirmed against
-# hardware but agree across both independent sources.
-WEIGHT_GRAMS = {"0082": 250, "0165": 500, "0198": 600, "0247": 750, "0330": 1000}
+# 0330 is confirmed against a real 1kg spool, and 0322 against the 1kg spools with the unencrypted
+# tag (creality_type2); the rest are unconfirmed against hardware but agree across both independent
+# sources.
+WEIGHT_GRAMS = {
+    "0082": 250, "0165": 500, "0198": 600, "0247": 750, "0322": 1000, "0330": 1000,
+}
 
 
 def _core_text(payload_text: str | None) -> str | None:

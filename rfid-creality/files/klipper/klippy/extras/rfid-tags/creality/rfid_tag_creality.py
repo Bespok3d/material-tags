@@ -1,4 +1,4 @@
-"""Registers the Creality Mifare-Classic decoder with the RFID hub.
+"""Registers the Creality decoders with the RFID hub.
 
 Klipper loads this module for the ``[rfid_tag_creality]`` config section. Creality CFS
 spools are Mifare-Classic cards that share Snapmaker's M1 SAK (0x08), so the rfid-ntag
@@ -9,14 +9,18 @@ card, reads blocks 4-6 with that key (loaded as Key B), AES-ECB-decrypts the pay
 the user-supplied encryption key, and decodes it (``creality_fields``). With no/invalid
 keys it does not claim, so the reader's UID-only fallback carries.
 
+Newer spools carry an unencrypted Type 2 tag instead. rfid-ntag's own reader already reads its
+pages, so ``CrealityType2Parser`` only recognises and decodes them (``creality_type2``), and works
+with no keys at all.
+
 Thin relative-import shell: the AES, key derivation, and decode live in the pure,
-unit-tested ``aes_min`` / ``creality_keys`` / ``creality_fields`` siblings. ``filament_protocol``
-and ``fm175xx_reader`` resolve as flat ``klippy.extras`` siblings at runtime (placed by
-rfid-ntag).
+unit-tested ``aes_min`` / ``creality_keys`` / ``creality_fields`` / ``creality_type2`` siblings.
+``filament_protocol`` and ``fm175xx_reader`` resolve as flat ``klippy.extras`` siblings at runtime
+(placed by rfid-ntag).
 """
 import logging
 
-from . import aes_min, creality_fields, creality_keys, filament_protocol
+from . import aes_min, creality_fields, creality_keys, creality_type2, filament_protocol
 from . import fm175xx_reader as fm_mod
 
 _log = logging.getLogger("bespok3d.creality")
@@ -78,6 +82,23 @@ class CrealityReader:
         return filament_protocol.FILAMENT_PROTO_OK, info
 
 
+class CrealityType2Parser:
+    """Decodes the pages rfid-ntag read from a spool with the unencrypted tag."""
+
+    def to_filament_protocol(self, raw_bytes):
+        pages = bytes(raw_bytes or b"")
+        record = creality_type2.record_text(pages)
+        if record is None:
+            return filament_protocol.FILAMENT_PROTO_ERR, None
+        uid = creality_type2.card_uid(pages)
+        info = creality_fields.decode(
+            record, uid, dict(filament_protocol.FILAMENT_INFO_STRUCT))
+        _log.info(
+            "Creality (unencrypted tag): uid=%s record=%s type=%s weight=%s color=%06X",
+            uid, record, info["MAIN_TYPE"], info["WEIGHT"], info["RGB_1"])
+        return filament_protocol.FILAMENT_PROTO_OK, info
+
+
 class RfidTagCreality:
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -100,7 +121,8 @@ class RfidTagCreality:
             _log.warning("bespok3d_rfid not loaded: Creality support inactive")
             return
         hub.register_hw_reader(self._reader)
-        _log.info("ready: Creality reader registered (keys configured: %s)",
+        hub.register_payload_parser(CrealityType2Parser())
+        _log.info("ready: Creality reader and parser registered (keys configured: %s)",
                   self._reader.has_keys)
 
 
