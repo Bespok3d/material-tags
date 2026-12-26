@@ -2,8 +2,9 @@
 
 Clean-room from the PUBLIC Creality reverse engineering (DnG-Crafts/K2-RFID,
 Bambu-Research-Group CrealityRfid.md). After the shell decrypts blocks 4-6 (AES-128-ECB),
-the plaintext is an ASCII string of hex-ish characters terminated by '%' (0x25) and padded
-with NUL to the 48-byte block. The usable data is the run before the terminator.
+the plaintext is a record of 40 hex characters padded with NUL to the 48-byte block. The byte after
+the record differs between factory tags ('%', 0x14 or only padding; meaning unknown), so the usable
+data is the leading run of hex characters, whatever ends it.
 
 Field offsets below are cross-confirmed two ways: against a real tag dump (blue Hyper PLA,
 1kg, UID 40:24:c2:6a) AND against an independent third-party reader implementation that
@@ -52,6 +53,7 @@ authoritative; hotend temps are nominal defaults the printer may override. Bed t
 not filled (it is too printer-dependent to assert from the id). Unknown ids leave all of these
 at the template default.
 """
+import re
 from typing import Any
 
 # NOTE: this import is relative (from . import) even though this module is otherwise a
@@ -67,10 +69,9 @@ from . import creality_types
 HUNDREDTHS_PER_MM = 100
 
 CREALITY_VENDOR = "Creality"
-PAYLOAD_TERMINATOR = "%"
+LEADING_HEX_RUN = re.compile(r"[0-9A-F]*")
 # The core must be long enough to contain every field we read (through weight at [24:28]).
 MIN_CORE_LEN = 28
-CORE_ALPHABET = set("0123456789ABCDEF")
 
 MATERIAL_OFFSET = 12
 MATERIAL_LEN = 5
@@ -90,14 +91,18 @@ WEIGHT_GRAMS = {"0082": 250, "0165": 500, "0198": 600, "0247": 750, "0330": 1000
 
 
 def _core_text(payload_text: str | None) -> str | None:
-    """Return the leading data run of the payload (before the '%' terminator), uppercased,
-    or None if the payload is missing, too short, or not the expected hex-ish charset."""
+    """Return the record the payload opens with, uppercased, or None if the payload is missing
+    or its record is too short to hold every field."""
     if payload_text is None:
         return None
-    head = payload_text.split(PAYLOAD_TERMINATOR, 1)[0].upper()
-    if len(head) < MIN_CORE_LEN or not set(head) <= CORE_ALPHABET:
-        return None
-    return head
+    record = leading_record(payload_text)
+    return record if len(record) >= MIN_CORE_LEN else None
+
+
+def leading_record(payload_text: str) -> str:
+    """The run of hex characters the payload opens with, empty if it opens with anything else."""
+    run = LEADING_HEX_RUN.match(payload_text.upper())
+    return run.group() if run else ""
 
 
 def _apply_color(core: str, info: dict[str, Any]) -> None:
