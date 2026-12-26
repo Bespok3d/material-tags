@@ -12,6 +12,7 @@ block by its magic header and reads the documented fields.
 
 ## What it decodes
 
+- Brand, material type and material variant (see below)
 - Color (RGBA), plus color 2 when the aspect says bicolor, or colors 2 and 3 when it says
   tricolor or rainbow
 - Filament diameter (from TigerTag's diameter code: 1.75 mm or 2.85 mm)
@@ -21,15 +22,15 @@ block by its magic header and reads the documented fields.
 - Weight (TigerTag's net-quantity field)
 - Product id (surfaced as the SKU)
 
-## Brand and material are not read
+## Brand and material
 
-A TigerTag stores the brand and material as **numeric ids**. The tables that turn those ids
-into human names ("PLA", "Polymaker", ...) are published by TigerTag under **GPLv3**, so
-vendoring them into this plugin would force the plugin to GPL. To keep the plugin's license
-clean, this decoder **does not read the brand and material ids**; the brand shows as
-TigerTag and the material as NONE. It decodes only the physical fields above.
-(TigerTag also runs a free public lookup API; a future, optional online name-resolution step
-could use it without bundling any GPL data.)
+A TigerTag stores the brand and material as **numeric ids**. TigerTag publishes the tables
+that turn those ids into names ("Polymaker", "PLA Silk", ...) under **CC0** (public domain),
+and a copy of them ships inside this plugin, so the names show with no internet. The material
+shows as its type (PLA) and its variant: the rest of the label after the type (Silk from
+"PLA Silk"), or the whole label when it does not start with the type ("PLA+ Silk"). A brand
+or material newer than the plugin's copy shows as TigerTag and NONE until the plugin is
+updated. A tag with no brand set shows TigerTag.
 
 ## Status
 

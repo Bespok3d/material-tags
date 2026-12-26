@@ -17,7 +17,7 @@ and the working procedure. If you use an AI assistant (many contributors do), po
 **Writing a plugin of your own?** The full plugin documentation lives with the build tool:
 [Bespok3d/b3-builder/doc](https://github.com/Bespok3d/b3-builder/tree/main/doc). It covers the
 anatomy of a plugin, its manifest and its `.b3` package, the six kinds of plugin, signing, the
-release Action, channels, local testing and publishing.
+release Action, channels, local testing and publishing. Publish to Live unless the plugin needs something Live does not support yet; then use a `-pre` version for Staging. Every channel exists on both.
 
 ## Quick start: from clone to pull request
 
@@ -27,7 +27,7 @@ Six steps. A change is ready for review when all six are done and the gate is gr
 
 | Tool | Why | macOS | Linux |
 | --- | --- | --- | --- |
-| git 2.23 or newer | `git switch` and cloning submodules in one pass | preinstalled, or `brew install git` | `sudo apt install git` |
+| git 2.23 or newer | `git switch` | preinstalled, or `brew install git` | `sudo apt install git` |
 | Python 3.11 | the printer's runtime; the gate pins it and refuses to run on another version | `brew install python@3.11`, or `brew install uv` | install `uv` (`curl -LsSf https://astral.sh/uv/install.sh \| sh`) and the gate provisions 3.11 itself |
 | Node 20 or newer | runs the shared detectors (the em-dash guard, workflow pinning) | `brew install node` | `nvm install 20`; distro packages are usually older than 20 |
 | shellcheck | lints this repo's shell scripts | `brew install shellcheck` | `sudo apt install shellcheck` |
@@ -37,30 +37,22 @@ You also need an SSH key on your GitHub account (`ssh -T git@github.com` should 
 access to the Bespok3d org: these repos are private during the beta, so ask the maintainer to add you
 before you clone.
 
-The gate builds its own Python tool venv under `lib_bespok3d/tooling/` the first time you run it.
-Nothing is installed into your system Python.
+The gate builds its own Python tool venv under `node_modules/@bespok3d/tooling/` the first
+time you run it. Nothing is installed into your system Python.
 
-### 2. Clone with the submodule
+### 2. Clone and install the gate helpers
 
-`lib_bespok3d` carries the shared gate helpers and the workspace detectors, and nothing in this repo
-checks out green without it. Changes are made on `dev`, so clone that branch:
+The shared gate helpers and the workspace detectors come from the npm package `@bespok3d/tooling`,
+pinned in `package.json`, and nothing in this repo checks out green without them. Changes are made on
+`dev`, so clone that branch and install them:
 
 ```sh
-git clone --recurse-submodules --branch dev git@github.com:Bespok3d/material-tags.git
+git clone --branch dev git@github.com:Bespok3d/material-tags.git
 cd material-tags
+npm ci
 ```
 
-Already cloned, or seeing `lib_bespok3d/tooling/gate-lib.sh: No such file or directory`? Run this
-once from the repo root:
-
-```sh
-git submodule sync --recursive && git submodule update --init --recursive
-```
-
-The `sync` half matters on an existing clone: it repoints the submodule at the relative URL, so the
-submodule is fetched over whatever protocol you cloned this repo with. Without it, a clone made over
-SSH still tries to fetch the submodule over HTTPS and stops at a `Username for 'https://github.com':`
-prompt.
+Seeing `The shared gate helpers are missing`? Run `npm ci` once from the repo root.
 
 ### 3. Branch off `dev`
 
@@ -142,3 +134,6 @@ full text is in [LICENSE](LICENSE).
 By contributing you agree that your contribution is licensed under those same terms. You keep the
 copyright in what you write. There is no copyright assignment and no contributor licence agreement to
 sign.
+
+Questions while contributing? Ask on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE).
+Botspok3d there knows all the docs and answers questions.

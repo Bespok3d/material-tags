@@ -8,10 +8,10 @@ TigerTag-RFID-Guide spec:
 
     +0  u32  magic         0x5BF59264 standard / 0xBC0FCB97 plus (0x6C41A2E1 = blank)
     +4  u32  id_product
-    +8  u16  id_material   (numeric id; name map is TigerTag's GPLv3 table - not shipped)
+    +8  u16  id_material   (numeric id; named from TigerTag's id_material.json)
     +10 u8   id_aspect1 / +11 u8 id_aspect2   Bicolor, Tricolor, Rainbow set the color count
     +13 u8   id_diameter   enum: 0x38 -> 1.75 mm, 0xDD -> 2.85 mm
-    +14 u16  id_brand      (numeric id; name map not shipped)
+    +14 u16  id_brand      (numeric id; named from TigerTag's id_brand.json)
     +16 4    color1        RGBA, byte order R, G, B, A
     +20 u24  measure       net quantity at manufacture (grams for filament)
     +24 u16  nozzle_temp_min / +26 nozzle_temp_max   degC
@@ -19,16 +19,20 @@ TigerTag-RFID-Guide spec:
     +30 u8   bed_temp_min / +31 bed_temp_max         degC
     +36 3    color2        RGB / +40 3 color3 RGB
 
-TigerTag stores brand and material as numeric ids whose human-name maps are GPLv3, so
-this decoder does not read those ids, rather than vendoring a GPL table: the brand is set
-to TigerTag and the material is left at the struct template default. id_product is
-surfaced as the struct SKU.
+TigerTag stores brand and material as numeric ids. Their names come from TigerTag's own
+CC0 tables, bundled as tigertag_names (scripts/refresh_tigertag_names.py rebuilds it). An id
+the bundled copy does not know keeps the brand at TigerTag and the material at the struct
+template default. id_product is surfaced as the struct SKU.
 
-Pure helper: stdlib only, no relative imports, unit-testable. The registration shell
-supplies the FILAMENT_INFO_STRUCT template.
+Pure helper: stdlib only, unit-testable. The registration shell supplies the
+FILAMENT_INFO_STRUCT template.
 """
 import copy
 from typing import Any
+
+# Relative on purpose: Klipper loads this module as a member of the klippy.extras package, so a
+# bare "import tigertag_names" fails at runtime. creality_fields.py explains it in full.
+from . import tigertag_names
 
 TIGERTAG_VENDOR = "TigerTag"
 MAGIC_STANDARD = bytes((0x5B, 0xF5, 0x92, 0x64))
@@ -36,9 +40,11 @@ MAGIC_PLUS = bytes((0xBC, 0x0F, 0xCB, 0x97))
 
 # Offsets RELATIVE to the magic at the head of the block, big-endian.
 ID_PRODUCT_OFFSET = 4
+ID_MATERIAL_OFFSET = 8      # u16
 ASPECT_1_OFFSET = 10
 ASPECT_2_OFFSET = 11
 DIAMETER_OFFSET = 13
+ID_BRAND_OFFSET = 14        # u16
 COLOR_OFFSET = 16           # 4 bytes R, G, B, A
 MEASURE_OFFSET = 20         # u24 net quantity (grams for filament)
 NOZZLE_MIN_OFFSET = 24      # u16
@@ -64,6 +70,14 @@ ASPECT_TRICOLOR = 24
 ASPECT_RAINBOW = 145
 ASPECT_COLOR_COUNTS = {ASPECT_BICOLOR: 2, ASPECT_TRICOLOR: 3, ASPECT_RAINBOW: 3}
 SINGLE_COLOR = 1
+
+# TigerTag's brand table names its "no brand" entry Generic, which the Spoolman helper reads
+# as an untagged spool, so that id keeps the brand at TigerTag.
+NO_BRAND_ID = 0xFFFF
+# TigerTag's material table names its "no material" entry with this type.
+NO_MATERIAL_TYPE = "None"
+# A material label is its type, then one of these, then the variant: "PLA Silk", "PETG-CF".
+MATERIAL_NAME_SEPARATORS = (" ", "-")
 
 CARD_UID_INDEXES = (0, 1, 2, 4, 5, 6, 7)
 CARD_UID_MIN_BYTES = 8
@@ -121,6 +135,39 @@ def _apply_color(dump: bytes, magic: int, info: dict[str, Any]) -> None:
     info["ARGB_COLOR"] = alpha << ALPHA_SHIFT | colors[0]
 
 
+def _brand_name(brand_id: int) -> str:
+    if brand_id == NO_BRAND_ID:
+        return TIGERTAG_VENDOR
+    return tigertag_names.BRAND_NAMES.get(brand_id, TIGERTAG_VENDOR)
+
+
+def _apply_brand(dump: bytes, magic: int, info: dict[str, Any]) -> None:
+    brand = _brand_name(_u16_be(dump, magic + ID_BRAND_OFFSET))
+    info["VENDOR"] = brand
+    info["MANUFACTURER"] = brand
+
+
+def material_sub_type(material_type: str, label: str) -> str:
+    """The variant part of a material label: "Silk" from "PLA Silk", or the whole label."""
+    variants = [
+        label[len(material_type) + len(separator):]
+        for separator in MATERIAL_NAME_SEPARATORS
+        if label.startswith(material_type + separator)
+    ]
+    return variants[0] if variants else label
+
+
+def _apply_material(dump: bytes, magic: int, info: dict[str, Any]) -> None:
+    material_id = _u16_be(dump, magic + ID_MATERIAL_OFFSET)
+    material_type, label = tigertag_names.MATERIAL_NAMES.get(material_id, (NO_MATERIAL_TYPE, ""))
+    if material_type == NO_MATERIAL_TYPE:
+        return
+    # Upper case like the other decoders, so Spoolman sees one spelling of a material.
+    info["MAIN_TYPE"] = material_type.upper()
+    if label != material_type:
+        info["SUB_TYPE"] = material_sub_type(material_type, label)
+
+
 def _apply_temperatures(dump: bytes, magic: int, info: dict[str, Any]) -> None:
     info["HOTEND_MIN_TEMP"] = _u16_be(dump, magic + NOZZLE_MIN_OFFSET)
     info["HOTEND_MAX_TEMP"] = _u16_be(dump, magic + NOZZLE_MAX_OFFSET)
@@ -136,8 +183,8 @@ def build_struct(dump: bytes, template: dict[str, Any]) -> dict[str, Any] | None
     if magic is None:
         return None
     info = copy.deepcopy(template)
-    info["VENDOR"] = TIGERTAG_VENDOR
-    info["MANUFACTURER"] = TIGERTAG_VENDOR
+    _apply_brand(dump, magic, info)
+    _apply_material(dump, magic, info)
     info["SKU"] = _u32_be(dump, magic + ID_PRODUCT_OFFSET)
     info["DIAMETER"] = DIAMETER_CODES.get(dump[magic + DIAMETER_OFFSET], 0)
     info["WEIGHT"] = _u24_be(dump, magic + MEASURE_OFFSET)

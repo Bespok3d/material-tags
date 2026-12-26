@@ -5,6 +5,9 @@
 - Five Fiberon spools showed as PLA: PETG-ESD (P2001), PA6-GF25 (P7001), PA612-ESD (P7005),
   PET-CF17 (P8001) and PPS-CF10 (P9001). They now show the
   material Creality gives them: PETG-CF, PA-GF, PA-CF, PET-CF and PPS-CF.
+- Some factory spools were not read at all even with both keys right, among them a black PA-CF and a
+  Very Peri Hyper PLA. The byte after the data differs from tag to tag, and the plugin only accepted
+  the one on our first sample. It no longer matters what follows the data.
 
 ## 0.2.2
 

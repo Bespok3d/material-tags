@@ -5,9 +5,10 @@ These build sector-1 payload blocks in the layout read off physical QIDI spools 
 code, colour code, manufacturer code, then thirteen zero bytes) and pin the produced
 FILAMENT_INFO_STRUCT fields, the code tables, and the decline rules.
 
-The four code triples in KNOWN_SPOOLS are the ones confirmed on real spools, so a table
-edit that loses one of them fails here.
+The four code triples in KNOWN_SPOOLS are the ones confirmed on real spools, named the way
+QIDI's published tag guide names them, so a table edit that loses one of them fails here.
 """
+from qidi_codes import COLORS, MATERIALS
 from qidi_fields import decode, looks_like_qidi
 
 BLOCK_BYTES = 16
@@ -27,11 +28,30 @@ QIDI_MAKER = 0x01
 
 # material code, colour code, expected material, expected sub-type, expected RGB.
 KNOWN_SPOOLS = (
-    (0x02, 0x01, "PLA", "Matte", 0xFFFFFF),
-    (0x29, 0x0B, "PETG", "", 0x1714B0),
-    (0x29, 0x12, "PETG", "", 0xFF362D),
-    (0x29, 0x14, "PETG", "", 0x898F9B),
+    (0x02, 0x01, "PLA", "Matte", 0xFAFAFA),
+    (0x29, 0x0B, "PETG", "Rapido", 0x1714B0),
+    (0x29, 0x12, "PETG", "Rapido", 0xFF362D),
+    (0x29, 0x14, "PETG", "Rapido", 0x898F9B),
 )
+
+# QIDI's guide numbers materials 1 to 50 and leaves these codes blank.
+BLANK_MATERIAL_CODES = (9, 10, 15, 16, 17, 20, 21, 22, 23, 28, 29, 35, 36, 46, 48)
+QIDI_LAST_MATERIAL_CODE = 50
+QIDI_COLOR_COUNT = 24
+
+# A spread of the guide's entries, the ends of each table included: code, main type, sub-type.
+PUBLISHED_MATERIALS = (
+    (1, "PLA", ""),
+    (5, "PLA-CF", ""),
+    (8, "PLA", "Matte Basic"),
+    (19, "ASA-AERO", ""),
+    (26, "UltraPA-CF25", ""),
+    (33, "Support", "For PET/PA"),
+    (34, "PC/ABS-FR", ""),
+    (45, "PETG", "Translucent"),
+    (50, "TPU", ""),
+)
+PUBLISHED_COLORS = ((1, 0xFAFAFA), (2, 0x060606), (12, 0xCEC0FE), (24, 0xB87F2B))
 
 
 def build_block(material_code: int, color_code: int, maker_code: int = QIDI_MAKER) -> bytes:
@@ -117,3 +137,30 @@ def test_the_template_is_not_mutated() -> None:
     template = dict(TEMPLATE)
     decode(build_block(0x02, 0x01), CARD_UID, template)
     assert template == TEMPLATE
+
+
+def test_every_published_material_code_decodes() -> None:
+    for material_code, material, sub_type in PUBLISHED_MATERIALS:
+        info = decode(build_block(material_code, 0x01), CARD_UID, dict(TEMPLATE))
+        assert info is not None
+        assert (info["MAIN_TYPE"], info["SUB_TYPE"]) == (material, sub_type)
+
+
+def test_the_material_table_is_qidis_numbering_without_its_blanks() -> None:
+    published_codes = set(range(1, QIDI_LAST_MATERIAL_CODE + 1)) - set(BLANK_MATERIAL_CODES)
+    assert set(MATERIALS) == published_codes
+
+
+def test_a_blank_material_code_is_reported_not_guessed() -> None:
+    for material_code in BLANK_MATERIAL_CODES:
+        info = decode(build_block(material_code, 0x01), CARD_UID, dict(TEMPLATE))
+        assert info is not None
+        assert info["MAIN_TYPE"] == "UNKNOWN"
+
+
+def test_every_published_colour_code_paints() -> None:
+    assert set(COLORS) == set(range(1, QIDI_COLOR_COUNT + 1))
+    for color_code, rgb in PUBLISHED_COLORS:
+        info = decode(build_block(0x02, color_code), CARD_UID, dict(TEMPLATE))
+        assert info is not None
+        assert info["RGB_1"] == rgb

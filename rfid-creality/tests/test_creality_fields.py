@@ -2,11 +2,12 @@
 """Regression tests for the Creality payload decoder.
 
 Pins the field slicing (material id, color, weight) and the payload framing (hex core before
-the '%' terminator, NUL padding after). Field offsets are cross-confirmed against the upstream
+whatever byte ends it, NUL padding after). Field offsets are cross-confirmed against the upstream
 K2-RFID layout and a real tag dump. Only fields the decoder actually emits are asserted:
 material id (as a literal string), MAIN_TYPE (looked up from the id), weight bucket, color,
 vendor, and UID. Date/serial are intentionally not decoded (see creality_fields docstring).
 """
+import pytest
 from creality_fields import decode
 
 # A valid decrypted payload in the real on-tag format: 40 hex chars, then '%' + NUL padding.
@@ -89,6 +90,16 @@ def test_unknown_material_id_leaves_type_and_temps_default():
 def test_accepts_core_with_terminator_and_padding():
     # The real framing (hex core, then '%' then NULs) must decode.
     assert decode(EXAMPLE, UID, dict(TEMPLATE)) is not None
+
+
+@pytest.mark.parametrize("ending", ["%", "\x14", ""], ids=["percent", "0x14", "padding only"])
+def test_decodes_whatever_byte_ends_the_record(ending):
+    # The three endings seen on factory tags: blue Hyper PLA, Very Peri Hyper PLA, black PA-CF.
+    # Up to 0.2.3-pre only the first was accepted and the other two tags were rejected whole.
+    record = EXAMPLE.split("%")[0]
+    info = decode((record + ending).ljust(48, "\x00"), UID, dict(TEMPLATE))
+    assert info == decode(EXAMPLE, UID, dict(TEMPLATE))
+    assert info["SKU"] == "01001"
 
 
 def test_rejects_too_short_core():

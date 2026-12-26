@@ -16,7 +16,7 @@ siblings at runtime (placed by rfid-ntag).
 """
 import logging
 
-from . import filament_protocol, qidi_fields
+from . import filament_protocol, qidi_codes, qidi_fields
 from . import fm175xx_reader as fm_mod
 
 _log = logging.getLogger("bespok3d.qidi")
@@ -30,14 +30,14 @@ UID_LEN = 4
 
 
 def _report_unmapped_codes(block):
-    """A spool whose codes are not in the tables reads as UNKNOWN or plain white, which looks
-    like a broken tag. Say the codes out loud so the tables can be extended from a real spool."""
+    """A spool whose codes are not in QIDI's tables reads as UNKNOWN or plain white, which looks
+    like a broken tag. Say the codes out loud so the spool can still be identified."""
     material_code = block[qidi_fields.MATERIAL_INDEX]
     colour_code = block[qidi_fields.COLOR_INDEX]
     unmapped = []
-    if material_code not in qidi_fields.MATERIALS:
+    if material_code not in qidi_codes.MATERIALS:
         unmapped.append(f"material {material_code:#04x}")
-    if colour_code not in qidi_fields.COLORS:
+    if colour_code not in qidi_codes.COLORS:
         unmapped.append(f"colour {colour_code:#04x}")
     if unmapped:
         _log.warning("QIDI: tag read, code not in the tables: %s", ", ".join(unmapped))

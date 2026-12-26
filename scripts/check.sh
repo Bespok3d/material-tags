@@ -1,22 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# This repo's own gate: it must pass from this repo's root, with no sibling repo cloned except
-# lib_bespok3d. Eight tag decoders live side by side here, so most checks are per decoder. Exits
+# This repo's own gate: it must pass from this repo's root, with no sibling repo cloned
+# (the shared tooling comes from npm). Eight tag decoders live side by side here, so most checks are per decoder. Exits
 # non-zero on any failure.
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# The shared gate helpers and the detectors that enforce a workspace-wide rule live in one place.
-# See lib_bespok3d/tooling/README.md. This is the only line that knows where they are.
-B3D_TOOLING="${B3D_TOOLING:-$REPO_ROOT/lib_bespok3d/tooling}"
-# lib_bespok3d is a submodule. A clone made without it leaves an empty directory here, so say what
-# is actually wrong instead of letting every check below fail on a missing file.
-if [ ! -f "$B3D_TOOLING/gate-lib.sh" ] || [ ! -f "$B3D_TOOLING/release-trigger-detector.mjs" ] || [ ! -f "$B3D_TOOLING/manifest-origin-detector.mjs" ]; then
-    echo "The shared gate helpers are missing or older than the checks this gate runs:" >&2
-    echo "the lib_bespok3d submodule is not checked out, or is pinned to an older commit." >&2
+# The shared gate helpers and the detectors that enforce a workspace-wide rule come from the
+# @bespok3d/tooling dev dependency pinned in package.json. This is the only line that knows where they are.
+B3D_TOOLING="${B3D_TOOLING:-$(cd "$REPO_ROOT" && npx --no-install b3d-tooling-path 2> /dev/null)}"
+if [ ! -f "$B3D_TOOLING/gate-lib.sh" ]; then
+    echo "The shared gate helpers are missing: @bespok3d/tooling is not installed." >&2
     echo "Run this once from the repo root, then try again:" >&2
-    echo "  git submodule sync --recursive && git submodule update --init --recursive" >&2
+    echo "  npm ci" >&2
     echo "See CONTRIBUTING.md for the full environment setup." >&2
     exit 1
 fi
@@ -31,6 +28,8 @@ DECODERS=(rfid-generic-ndef rfid-opentag rfid-elegoo rfid-bambu rfid-creality rf
 EXTRAS="files/klipper/klippy/extras"
 OPENPRINTTAG_EX="rfid-openprinttag/$EXTRAS/rfid-tags/openprinttag"
 CREALITY_EX="rfid-creality/$EXTRAS/rfid-tags/creality"
+TIGERTAG_EX="rfid-tigertag/$EXTRAS/rfid-tags/tigertag"
+QIDI_EX="rfid-qidi/$EXTRAS/rfid-tags/qidi"
 
 echo ""
 echo "all-the-tags gate"
@@ -54,7 +53,7 @@ run_check "ruff"    ruff_in_dir "$REPO_ROOT" \
     rfid-elegoo/files rfid-elegoo/tests rfid-bambu/files rfid-bambu/tests \
     rfid-creality/files rfid-creality/tests rfid-tigertag/files rfid-tigertag/tests \
     rfid-openprinttag/files rfid-openprinttag/tests rfid-anycubic/files rfid-anycubic/tests \
-    rfid-qidi/files rfid-qidi/tests tests_support tests
+    rfid-qidi/files rfid-qidi/tests tests_support tests scripts
 
 run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-generic-ndef/$EXTRAS/rfid-tags/generic-ndef/generic_ndef_fields.py" \
@@ -64,10 +63,8 @@ run_check "mypy"    mypy_in_dir "$REPO_ROOT" \
     "rfid-bambu/$EXTRAS/rfid-tags/bambu/bambu_fields.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/aes_min.py" \
     "rfid-creality/$EXTRAS/rfid-tags/creality/creality_keys.py" \
-    "rfid-tigertag/$EXTRAS/rfid-tags/tigertag/tigertag_fields.py" \
     "rfid-anycubic/$EXTRAS/rfid-tags/anycubic/anycubic_fields.py" \
-    "rfid-qidi/$EXTRAS/rfid-tags/qidi/qidi_fields.py" \
-    tests_support/decoder_package.py
+    tests_support/decoder_package.py scripts/refresh_tigertag_names.py
 
 # openprinttag_fields.py relatively imports its cbor_min sibling (from . import cbor_min), which
 # resolves at runtime as a flat klippy.extras package member; mypy needs the package parent (the
@@ -85,6 +82,19 @@ unset MYPYPATH
 export MYPYPATH="$REPO_ROOT/rfid-creality/$EXTRAS/rfid-tags"
 run_check "mypy (creality)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
     --namespace-packages "$CREALITY_EX/creality_types.py" "$CREALITY_EX/creality_fields.py"
+unset MYPYPATH
+
+# tigertag_fields.py relatively imports its tigertag_names sibling, the same pattern again.
+export MYPYPATH="$REPO_ROOT/rfid-tigertag/$EXTRAS/rfid-tags"
+run_check "mypy (tigertag)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
+    --namespace-packages "$TIGERTAG_EX/tigertag_names.py" "$TIGERTAG_EX/tigertag_fields.py"
+unset MYPYPATH
+
+# qidi_fields.py relatively imports its qidi_codes sibling, the same flat-klippy.extras package
+# pattern as creality, so it runs as its own package-aware check.
+export MYPYPATH="$REPO_ROOT/rfid-qidi/$EXTRAS/rfid-tags"
+run_check "mypy (qidi)"  mypy_in_dir "$REPO_ROOT" --explicit-package-bases \
+    --namespace-packages "$QIDI_EX/qidi_codes.py" "$QIDI_EX/qidi_fields.py"
 unset MYPYPATH
 
 release_trigger_check "$REPO_ROOT"

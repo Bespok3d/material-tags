@@ -45,11 +45,11 @@ material-tags/
 
 ## Build locally
 
-Needs Node.js 20+. Builds run through the shared `Bespok3d/b3-builder` tool:
+Needs Node.js 20+. Builds run through the shared `@bespok3d/builder` tool:
 
 ```sh
-npm install github:Bespok3d/b3-builder
-npx b3-builder build --source ./rfid-opentag --atom-repo Bespok3d/material-tags
+npm install -g @bespok3d/builder
+b3-builder build --source ./rfid-opentag --atom-repo Bespok3d/material-tags
 # -> dist/rfid-opentag-<ver>.b3 + dist/rfid-opentag.atom.json
 ```
 
@@ -121,15 +121,17 @@ mounted spool is not read (tags that do read mounted sit from 13 mm to 43.5 mm o
 being larger Mifare tags). Holding the tag against the holder centre while the filament
 feeds, then mounting the spool, works; see the reader row below.
 
-***`rfid-qidi` is **read end to end on junior** against physical QIDI spools (PLA Matte, PETG).
+***`rfid-qidi` 0.1 was **read end to end on junior** against physical QIDI spools (PLA Matte, PETG);
+0.2.0 loads on a U1 and awaits its first physical read.
 QIDI leaves its tags on the **Mifare factory default key** (`FF FF FF FF FF FF`), so there is no
 user key and none is shipped. The whole payload is three bytes in sector 1 block 4 (material
 code, colour code, manufacturer code) followed by an all-zero tail, which is also the signature
 used to decline a foreign card. There is genuinely **no weight, diameter, temperature, date, or
 SKU on a QIDI tag**, so those stay at their template defaults rather than being invented. The
-code tables hold only pairings confirmed on a real spool; an unmapped code still tracks and logs
-its number, so testers grow the tables. Wider community lists live at
-[OpenRFID](https://github.com/suchmememanyskill/OpenRFID), read as reference only: no code and no
+material and colour tables are QIDI's own, from its published
+[QIDI Box RFID tag guide](https://wiki.qidi3d.com/en/QIDIBOX/RFID) (35 materials, 24 colours, since
+0.2.0); a code the guide leaves blank still tracks and logs its number.
+[OpenRFID](https://github.com/suchmememanyskill/OpenRFID) was read as reference only: no code and no
 table from it is in this tree.
 
 ---
@@ -274,6 +276,11 @@ not, see <https://www.gnu.org/licenses/>. The full text is in [LICENSE](LICENSE)
 
 Bespok3d is a project of the Bespok3d Organisation, which is not a legal entity. Copyright is held by
 the individual authors named above.
+
+## Questions and help
+
+Talk about Bespok3d on the [Bespok3d Discord](https://discord.gg/ErHMzNCHrE).
+Botspok3d is there: it knows all the docs, answers questions, helps sort issues and reports bugs.
 
 ## Support this project
 
